@@ -12,11 +12,9 @@ El sistema utilizará programación orientada a objetos y archivos de texto para
 
 | Integrante | Usuario de GitHub |
 |---|---|
-| Rodrigo | `@rodrigoLLC` |
-| Jaasiel | `@JaasielG30` |
-| Yamilé | `@yngomeza` |
-
-*Nota: Reemplazar los usuarios de ejemplo por los nombres de usuario reales de GitHub.*
+| Rodrigo Jhoel Llano Capia | `@rodrigoLLC` |
+| Jaasiel Jesus Gamarra Paco | `@JaasielG30` |
+| Yamilé Naorujsa Gomez Amachi | `@yngomeza` |
 
 ## 3. Enlace al informe colaborativo en Google Docs
 
@@ -49,13 +47,13 @@ Para compilar y ejecutar el proyecto se necesitará:
 ### 1. Clonar el repositorio
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/yngomeza/Sistema_Tutorias_Academicas.git
 ```
 
 ### 2. Ingresar a la carpeta del proyecto
 
 ```bash
-cd Sistema-Tutorias-Academicas
+cd Sistema_Tutorias_Academicas
 ```
 
 ### 3. Compilar el programa
@@ -68,19 +66,11 @@ g++ -std=c++17 src/main.cpp src/Persona.cpp src/Estudiante.cpp src/Tutor.cpp src
 
 ### 4. Ejecutar el programa
 
-En Linux o macOS:
-
-```bash
-./sistema_tutorias
-```
-
 En Windows:
 
 ```bash
 sistema_tutorias.exe
 ```
-
-*Las instrucciones definitivas se actualizarán de acuerdo con la estructura y configuración final del código.*
 
 ## 7. Principales funcionalidades
 
@@ -120,4 +110,3 @@ sistema_tutorias.exe
 
 **Estado del proyecto:** En desarrollo.
 
-Los resultados de las pruebas se actualizarán conforme se implementen y ejecuten las funcionalidades.
