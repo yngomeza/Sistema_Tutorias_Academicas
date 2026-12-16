@@ -1,0 +1,4 @@
+E001|Juan|Perez Lopez|juan.perez@gmail.com|Ingenieria de Sistemas|4
+E002|Maria|Torres Flores|maria.torres@gmail.com|Ingenieria de Sistemas|3
+E003|Carlos|Quispe Mamani|carlos.quispe@gmail.com|Ingenieria Civil|5
+E004|Ana|Flores Rojas|ana.flores@gmail.com|Ingenieria de Sistemas|2
