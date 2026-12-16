@@ -19,7 +19,10 @@ void SesionTutoria::modificarDatos(string f, string h){
         fecha = f;
         hora = h;
     }else{
-        cout << "No se puede modificar esta sesion." << end
+        cout << "No se puede modificar esta sesion." << endl;
+	}
+}
+
 void SesionTutoria::cancelar(){
     if(estado == "Programada"){
         estado = "Cancelada";
@@ -60,7 +63,7 @@ void SesionTutoria::consultarSeguimiento(){
     seguimiento.mostrar();
 }
 
-// Getters
+
 string SesionTutoria::getCodigoSesion(){
     return codigoSesion;
 }
@@ -89,7 +92,7 @@ Seguimiento SesionTutoria::getSeguimiento(){
     return seguimiento;
 }
 
-// Setters
+
 void SesionTutoria::setFecha(string nuevaFecha){
     modificarDatos(nuevaFecha, hora);
 }
