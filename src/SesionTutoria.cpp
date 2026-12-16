@@ -3,6 +3,7 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <cstdio>
 using namespace std;
 
 SesionTutoria::SesionTutoria()
@@ -264,4 +265,237 @@ void SesionTutoria::listarSesiones(){
     }
 
     archivo.close();
+}
+
+void SesionTutoria::buscarSesion(){
+    ifstream archivo("data/sesiones.txt");
+    string linea, buscar;
+    string codSes, codEst, codTut, f, h, est, tema, obs;
+    bool encontrado = false;
+
+    cout << "\n===== BUSCAR SESION =====" << endl;
+
+    if(!archivo.is_open()){
+        cout << "No se pudo abrir el archivo." << endl;
+        return;
+    }
+
+    cout << "Ingrese codigo de sesion: ";
+    cin >> buscar;
+
+    while(getline(archivo, linea)){
+        stringstream ss(linea);
+
+        getline(ss, codSes, '|');
+        getline(ss, codEst, '|');
+        getline(ss, codTut, '|');
+        getline(ss, f, '|');
+        getline(ss, h, '|');
+        getline(ss, est, '|');
+        getline(ss, tema, '|');
+        getline(ss, obs);
+
+        if(codSes == buscar){
+            cout << "Codigo de sesion: " << codSes << endl;
+            cout << "Codigo de estudiante: " << codEst << endl;
+            cout << "Codigo de tutor: " << codTut << endl;
+            cout << "Fecha: " << f << endl;
+            cout << "Hora: " << h << endl;
+            cout << "Estado: " << est << endl;
+
+            encontrado = true;
+            break;
+        }
+    }
+
+    if(!encontrado){
+        cout << "Sesion no encontrada." << endl;
+    }
+
+    archivo.close();
+}
+
+void SesionTutoria::modificarSesion(){
+    ifstream archivo("data/sesiones.txt");
+    ofstream temporal("data/temporal.txt");
+
+    string linea, buscar;
+    string codSes, codEst, codTut, f, h, est, tema, obs;
+    bool encontrado = false;
+    bool modificado = false;
+
+    cout << "\n===== MODIFICAR SESION =====" << endl;
+
+    if(!archivo.is_open() || !temporal.is_open()){
+        cout << "Error al abrir los archivos." << endl;
+        return;
+    }
+
+    cout << "Ingrese codigo de sesion: ";
+    cin >> buscar;
+
+    while(getline(archivo, linea)){
+        stringstream ss(linea);
+
+        getline(ss, codSes, '|');
+        getline(ss, codEst, '|');
+        getline(ss, codTut, '|');
+        getline(ss, f, '|');
+        getline(ss, h, '|');
+        getline(ss, est, '|');
+        getline(ss, tema, '|');
+        getline(ss, obs);
+
+        if(codSes == buscar){
+            encontrado = true;
+
+            if(est == "Programada"){
+                cout << "Ingrese nueva fecha (DD/MM/AAAA): ";
+                cin >> f;
+
+                cout << "Ingrese nueva hora (HH:MM): ";
+                cin >> h;
+
+                if(!cin || f.find('|') != string::npos ||
+                   h.find('|') != string::npos){
+                    cout << "Datos invalidos." << endl;
+                    archivo.close();
+                    temporal.close();
+                    remove("data/temporal.txt");
+                    return;
+                }
+
+                temporal << codSes << "|" << codEst << "|"
+                         << codTut << "|" << f << "|"
+                         << h << "|" << est << "|"
+                         << tema << "|" << obs << endl;
+
+                modificado = true;
+            }else{
+                cout << "No se puede modificar esta sesion." << endl;
+                temporal << linea << endl;
+            }
+        }else{
+            temporal << linea << endl;
+        }
+    }
+
+    bool errorLectura = archivo.bad();
+
+    archivo.close();
+    temporal.close();
+
+    if(errorLectura || !temporal){
+        cout << "Error al procesar los archivos." << endl;
+        remove("data/temporal.txt");
+        return;
+    }
+
+    if(!encontrado){
+        cout << "Sesion no encontrada." << endl;
+    }
+
+    if(modificado){
+        if(reemplazarArchivo()){
+            cout << "Sesion modificada correctamente." << endl;
+        }
+    }else{
+        remove("data/temporal.txt");
+    }
+}
+
+void SesionTutoria::cancelarSesion(){
+    ifstream archivo("data/sesiones.txt");
+    ofstream temporal("data/temporal.txt");
+
+    string linea, buscar;
+    string codSes, codEst, codTut, f, h, est, tema, obs;
+    bool encontrado = false;
+    bool cancelado = false;
+
+    cout << "\n===== CANCELAR SESION =====" << endl;
+
+    if(!archivo.is_open() || !temporal.is_open()){
+        cout << "Error al abrir los archivos." << endl;
+        return;
+    }
+
+    cout << "Ingrese codigo de sesion: ";
+    cin >> buscar;
+
+    while(getline(archivo, linea)){
+        stringstream ss(linea);
+
+        getline(ss, codSes, '|');
+        getline(ss, codEst, '|');
+        getline(ss, codTut, '|');
+        getline(ss, f, '|');
+        getline(ss, h, '|');
+        getline(ss, est, '|');
+        getline(ss, tema, '|');
+        getline(ss, obs);
+
+        if(codSes == buscar){
+            encontrado = true;
+
+            if(est == "Programada"){
+                est = "Cancelada";
+
+                temporal << codSes << "|" << codEst << "|"
+                         << codTut << "|" << f << "|"
+                         << h << "|" << est << "|"
+                         << tema << "|" << obs << endl;
+
+                cancelado = true;
+            }else{
+                cout << "No se puede cancelar esta sesion." << endl;
+                temporal << linea << endl;
+            }
+        }else{
+            temporal << linea << endl;
+        }
+    }
+
+    bool errorLectura = archivo.bad();
+
+    archivo.close();
+    temporal.close();
+
+    if(errorLectura || !temporal){
+        cout << "Error al procesar los archivos." << endl;
+        remove("data/temporal.txt");
+        return;
+    }
+
+    if(!encontrado){
+        cout << "Sesion no encontrada." << endl;
+    }
+
+    if(cancelado){
+        if(reemplazarArchivo()){
+            cout << "Sesion cancelada correctamente." << endl;
+        }
+    }else{
+        remove("data/temporal.txt");
+    }
+}
+bool reemplazarArchivo(){
+    if(rename("data/sesiones.txt", "data/respaldo.txt") != 0){
+        cout << "Error al crear el respaldo." << endl;
+        return false;
+    }
+
+    if(rename("data/temporal.txt", "data/sesiones.txt") != 0){
+        cout << "Error al actualizar el archivo." << endl;
+
+        if(rename("data/respaldo.txt", "data/sesiones.txt") != 0){
+            cout << "Los datos originales estan en respaldo.txt."
+                 << endl;
+        }
+
+        return false;
+    }
+
+    remove("data/respaldo.txt");
+    return true;
 }
