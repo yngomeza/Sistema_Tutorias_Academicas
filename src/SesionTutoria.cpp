@@ -1,12 +1,10 @@
 #include "SesionTutoria.h"
-#include <iostream>
-#include <string>
 #include <fstream>
 #include <sstream>
+#include <vector>
 #include <cstdio>
+#include <cerrno>
 using namespace std;
-
-bool reemplazarArchivo();
 
 SesionTutoria::SesionTutoria()
     : codigoSesion(""), codigoEstudiante(""), codigoTutor(""),
@@ -69,33 +67,19 @@ void SesionTutoria::consultarSeguimiento(){
 }
 
 
-string SesionTutoria::getCodigoSesion(){
-    return codigoSesion;
-}
+string SesionTutoria::getCodigoSesion(){ return codigoSesion; }
 
-string SesionTutoria::getCodigoEstudiante(){
-    return codigoEstudiante;
-}
+string SesionTutoria::getCodigoEstudiante(){ return codigoEstudiante; }
 
-string SesionTutoria::getCodigoTutor(){
-    return codigoTutor;
-}
+string SesionTutoria::getCodigoTutor(){ return codigoTutor; }
 
-string SesionTutoria::getFecha(){
-    return fecha;
-}
+string SesionTutoria::getFecha(){ return fecha; }
 
-string SesionTutoria::getHora(){
-    return hora;
-}
+string SesionTutoria::getHora(){ return hora; }
 
-string SesionTutoria::getEstado(){
-    return estado;
-}
+string SesionTutoria::getEstado(){ return estado; }
 
-Seguimiento SesionTutoria::getSeguimiento(){
-    return seguimiento;
-}
+Seguimiento SesionTutoria::getSeguimiento(){ return seguimiento; }
 
 
 void SesionTutoria::setFecha(string nuevaFecha){
@@ -106,626 +90,271 @@ void SesionTutoria::setHora(string nuevaHora){
     modificarDatos(fecha, nuevaHora);
 }
 
-bool SesionTutoria::existeEstudiante(string codEst){
-    ifstream archivo("data/estudiantes.txt");
-    string linea, codigo;
+namespace {
+const string ruta = "data/sesiones.txt";
 
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-        getline(ss, codigo, '|');
-
-        if(codigo == codEst){
-            return true;
-        }
-    }
-    return false;
-}
-
-bool SesionTutoria::existeTutor(string codTut){
-    ifstream archivo("data/tutores.txt");
-    string linea, codigo;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-        getline(ss, codigo, '|');
-
-        if(codigo == codTut){
-            return true;
-        }
-    }
-
-    return false;
-}
-
-bool SesionTutoria::existeSesion(string codSes){
-    ifstream archivo("data/sesiones.txt");
-    string linea, codigo;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-        getline(ss, codigo, '|');
-
-        if(codigo == codSes){
-            return true;
-        }
-    }
-
-    return false;
-}
-
-void SesionTutoria::programarSesion(){
-    string codSes, codEst, codTut, f, h;
-
-    cout << "\n===== PROGRAMAR SESION =====" << endl;
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> codSes;
-
-    if(existeSesion(codSes)){
-        cout << "El codigo de sesion ya existe." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de estudiante: ";
-    cin >> codEst;
-
-    if(!existeEstudiante(codEst)){
-        cout << "El estudiante no existe." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de tutor: ";
-    cin >> codTut;
-
-    if(!existeTutor(codTut)){
-        cout << "El tutor no existe." << endl;
-        return;
-    }
-
-    cout << "Ingrese fecha (DD/MM/AAAA): ";
-    cin >> f;
-
-    cout << "Ingrese hora (HH:MM): ";
-    cin >> h;
-
-    if(codSes.find('|') != string::npos ||
-       f.find('|') != string::npos ||
-       h.find('|') != string::npos){
-        cout << "Los datos contienen caracteres invalidos." << endl;
-        return;
-    }
-
-    SesionTutoria sesion(codSes, codEst, codTut, f, h);
-
-    ofstream archivo("data/sesiones.txt", ios::app);
-
-    if(!archivo.is_open()){
-        cout << "Error al abrir el archivo." << endl;
-        return;
-    }
-
-    archivo << sesion.getCodigoSesion() << "|"
-            << sesion.getCodigoEstudiante() << "|"
-            << sesion.getCodigoTutor() << "|"
-            << sesion.getFecha() << "|"
-            << sesion.getHora() << "|"
-            << sesion.getEstado() << "|"
-            << "-|-" << endl;
-
-    archivo.close();
-
-    if(!archivo){
-        cout << "Error al guardar la sesion." << endl;
-        return;
-    }
-
-    cout << "Sesion programada correctamente." << endl;
-}
-
-void SesionTutoria::listarSesiones(){
-    ifstream archivo("data/sesiones.txt");
+bool existeCodigo(string archivo, string codigo){
+    ifstream entrada(archivo);
     string linea;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-
-    cout << "\n===== LISTA DE SESIONES =====" << endl;
-
-    if(!archivo.is_open()){
-        cout << "No se pudo abrir el archivo." << endl;
-        return;
+    while(getline(entrada, linea)){
+        if(linea.substr(0, linea.find('|')) == codigo) return true;
     }
-
-    while(getline(archivo, linea)){
-        if(linea.empty()){
-            continue;
-        }
-
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        cout << "----------------------------" << endl;
-        cout << "Codigo de sesion: " << codSes << endl;
-        cout << "Codigo de estudiante: " << codEst << endl;
-        cout << "Codigo de tutor: " << codTut << endl;
-        cout << "Fecha: " << f << endl;
-        cout << "Hora: " << h << endl;
-        cout << "Estado: " << est << endl;
-
-        encontrado = true;
-    }
-
-    if(!encontrado){
-        cout << "No hay sesiones registradas." << endl;
-    }
-
-    archivo.close();
+    return false;
 }
 
-void SesionTutoria::buscarSesion(){
-    ifstream archivo("data/sesiones.txt");
-    string linea, buscar;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-
-    cout << "\n===== BUSCAR SESION =====" << endl;
-
-    if(!archivo.is_open()){
-        cout << "No se pudo abrir el archivo." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> buscar;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        if(codSes == buscar){
-            cout << "Codigo de sesion: " << codSes << endl;
-            cout << "Codigo de estudiante: " << codEst << endl;
-            cout << "Codigo de tutor: " << codTut << endl;
-            cout << "Fecha: " << f << endl;
-            cout << "Hora: " << h << endl;
-            cout << "Estado: " << est << endl;
-
-            encontrado = true;
-            break;
-        }
-    }
-
-    if(!encontrado){
-        cout << "Sesion no encontrada." << endl;
-    }
-
-    archivo.close();
-}
-
-void SesionTutoria::modificarSesion(){
-    ifstream archivo("data/sesiones.txt");
-    ofstream temporal("data/temporal.txt");
-
-    string linea, buscar;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-    bool modificado = false;
-
-    cout << "\n===== MODIFICAR SESION =====" << endl;
-
-    if(!archivo.is_open() || !temporal.is_open()){
-        cout << "Error al abrir los archivos." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> buscar;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        if(codSes == buscar){
-            encontrado = true;
-
-            if(est == "Programada"){
-                cout << "Ingrese nueva fecha (DD/MM/AAAA): ";
-                cin >> f;
-
-                cout << "Ingrese nueva hora (HH:MM): ";
-                cin >> h;
-
-                if(!cin || f.find('|') != string::npos ||
-                   h.find('|') != string::npos){
-                    cout << "Datos invalidos." << endl;
-                    archivo.close();
-                    temporal.close();
-                    remove("data/temporal.txt");
-                    return;
-                }
-
-                temporal << codSes << "|" << codEst << "|"
-                         << codTut << "|" << f << "|"
-                         << h << "|" << est << "|"
-                         << tema << "|" << obs << endl;
-
-                modificado = true;
-            }else{
-                cout << "No se puede modificar esta sesion." << endl;
-                temporal << linea << endl;
-            }
-        }else{
-            temporal << linea << endl;
-        }
-    }
-
-    bool errorLectura = archivo.bad();
-
-    archivo.close();
-    temporal.close();
-
-    if(errorLectura || !temporal){
-        cout << "Error al procesar los archivos." << endl;
-        remove("data/temporal.txt");
-        return;
-    }
-
-    if(!encontrado){
-        cout << "Sesion no encontrada." << endl;
-    }
-
-    if(modificado){
-        if(reemplazarArchivo()){
-            cout << "Sesion modificada correctamente." << endl;
-        }
-    }else{
-        remove("data/temporal.txt");
-    }
-}
-
-void SesionTutoria::cancelarSesion(){
-    ifstream archivo("data/sesiones.txt");
-    ofstream temporal("data/temporal.txt");
-
-    string linea, buscar;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-    bool cancelado = false;
-
-    cout << "\n===== CANCELAR SESION =====" << endl;
-
-    if(!archivo.is_open() || !temporal.is_open()){
-        cout << "Error al abrir los archivos." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> buscar;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        if(codSes == buscar){
-            encontrado = true;
-
-            if(est == "Programada"){
-                est = "Cancelada";
-
-                temporal << codSes << "|" << codEst << "|"
-                         << codTut << "|" << f << "|"
-                         << h << "|" << est << "|"
-                         << tema << "|" << obs << endl;
-
-                cancelado = true;
-            }else{
-                cout << "No se puede cancelar esta sesion." << endl;
-                temporal << linea << endl;
-            }
-        }else{
-            temporal << linea << endl;
-        }
-    }
-
-    bool errorLectura = archivo.bad();
-
-    archivo.close();
-    temporal.close();
-
-    if(errorLectura || !temporal){
-        cout << "Error al procesar los archivos." << endl;
-        remove("data/temporal.txt");
-        return;
-    }
-
-    if(!encontrado){
-        cout << "Sesion no encontrada." << endl;
-    }
-
-    if(cancelado){
-        if(reemplazarArchivo()){
-            cout << "Sesion cancelada correctamente." << endl;
-        }
-    }else{
-        remove("data/temporal.txt");
-    }
-}
-bool reemplazarArchivo(){
-    if(rename("data/sesiones.txt", "data/respaldo.txt") != 0){
-        cout << "Error al crear el respaldo." << endl;
+bool cargar(vector<SesionTutoria> &sesiones){
+    sesiones.clear();
+    errno = 0;
+    ifstream archivo(ruta);
+    if(!archivo){
+        if(errno == ENOENT) return true;
+        cout << "No se pudo leer sesiones.txt.\n";
         return false;
     }
 
-    if(rename("data/temporal.txt", "data/sesiones.txt") != 0){
-        cout << "Error al actualizar el archivo." << endl;
-
-        if(rename("data/respaldo.txt", "data/sesiones.txt") != 0){
-            cout << "Los datos originales estan en respaldo.txt."
-                 << endl;
+    string linea;
+    while(getline(archivo, linea)){
+        if(!linea.empty() && linea.back() == '\r') linea.pop_back();
+        if(linea.empty()) continue;
+        stringstream fila(linea);
+        string cs, ce, ct, fecha, hora, estado, tema, obs;
+        if(!getline(fila, cs, '|') || !getline(fila, ce, '|') ||
+           !getline(fila, ct, '|') || !getline(fila, fecha, '|') ||
+           !getline(fila, hora, '|') || !getline(fila, estado, '|') ||
+           !getline(fila, tema, '|') || !getline(fila, obs) ||
+           obs.find('|') != string::npos || cs.empty() || ce.empty() ||
+           ct.empty() || fecha.empty() || hora.empty()){
+            cout << "Registro incompleto o invalido en sesiones.txt.\n";
+            return false;
         }
 
+        SesionTutoria sesion(cs, ce, ct, fecha, hora);
+        if(estado == "Realizada" && !tema.empty() && !obs.empty()){
+            sesion.registrarSeguimiento(tema, obs);
+        }else if(estado == "Cancelada"){
+            sesion.cancelar();
+        }else if(estado != "Programada"){
+            cout << "Estado o seguimiento invalido en " << cs << endl;
+            return false;
+        }
+        sesiones.push_back(sesion);
+    }
+    if(archivo.bad()) cout << "Error de lectura.\n";
+    return !archivo.bad();
+}
+
+bool guardar(vector<SesionTutoria> &sesiones){
+    const char *temporal = "data/sesiones.tmp";
+    const char *respaldo = "data/sesiones.bak";
+    if(ifstream(respaldo).good()){
+        cout << "Revise el respaldo pendiente sesiones.bak.\n";
         return false;
     }
+    ofstream salida(temporal);
+    if(!salida) return false;
+    for(SesionTutoria &s : sesiones){
+        Seguimiento seg = s.getSeguimiento();
+        salida << s.getCodigoSesion() << "|" << s.getCodigoEstudiante()
+               << "|" << s.getCodigoTutor() << "|" << s.getFecha()
+               << "|" << s.getHora() << "|" << s.getEstado() << "|";
+        if(s.getEstado() == "Realizada"){
+            salida << seg.getTemaTratado() << "|" << seg.getObservaciones();
+        }else{
+            salida << "-|-";
+        }
+        salida << '\n';
+    }
+    salida.close();
+    if(!salida) return false;
 
-    remove("data/respaldo.txt");
+    bool hayOriginal = rename(ruta.c_str(), respaldo) == 0;
+    if(!hayOriginal && errno != ENOENT) return false;
+    if(rename(temporal, ruta.c_str()) != 0){
+        if(hayOriginal && rename(respaldo, ruta.c_str()) != 0)
+            cout << "Recupere los datos desde sesiones.bak.\n";
+        return false;
+    }
+    if(hayOriginal) remove(respaldo);
     return true;
 }
 
+int seleccionar(vector<SesionTutoria> &sesiones){
+    if(!cargar(sesiones)) return -1;
+    string codigo;
+    cout << "Codigo de sesion: ";
+    cin >> codigo;
+    for(int i = 0; i < (int)sesiones.size(); i++){
+        if(sesiones[i].getCodigoSesion() == codigo) return i;
+    }
+    cout << "Sesion no encontrada.\n";
+    return -1;
+}
+
+bool horarioValido(string f, string h){
+    if(f.size() != 10 || f[2] != '/' || f[5] != '/' ||
+       h.size() != 5 || h[2] != ':') return false;
+
+    string cifras = f.substr(0,2) + f.substr(3,2) + f.substr(6)
+                  + h.substr(0,2) + h.substr(3);
+    if(cifras.find_first_not_of("0123456789") != string::npos) return false;
+
+    int dia = stoi(f.substr(0,2));
+    int mes = stoi(f.substr(3,2));
+    int anio = stoi(f.substr(6));
+    if(mes < 1 || mes > 12 || anio == 0) return false;
+    int dias[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
+    if(anio % 400 == 0 || (anio % 4 == 0 && anio % 100 != 0)) dias[2] = 29;
+    return dia >= 1 && dia <= dias[mes] &&
+           stoi(h.substr(0,2)) < 24 && stoi(h.substr(3)) < 60;
+}
+
+bool pedirHorario(string &fecha, string &hora){
+    cout << "Fecha (DD/MM/AAAA): ";
+    cin >> fecha;
+    cout << "Hora (HH:MM): ";
+    cin >> hora;
+    if(!cin || !horarioValido(fecha, hora)){
+        cout << "Horario invalido.\n";
+        return false;
+    }
+    return true;
+}
+
+void confirmar(vector<SesionTutoria> &sesiones){
+    if(guardar(sesiones)) cout << "Cambios guardados.\n";
+    else cout << "Error al guardar las sesiones.\n";
+}
+}
+
+bool SesionTutoria::existeEstudiante(string codEst){
+    return existeCodigo("data/estudiantes.txt", codEst);
+}
+
+bool SesionTutoria::existeTutor(string codTut){
+    return existeCodigo("data/tutores.txt", codTut);
+}
+
+bool SesionTutoria::existeSesion(string codSes){
+    return existeCodigo(ruta, codSes);
+}
+
+void SesionTutoria::programarSesion(){
+    vector<SesionTutoria> sesiones;
+    if(!cargar(sesiones)) return;
+    string cs, ce, ct, f, h;
+    cout << "Codigo de sesion: ";
+    cin >> cs;
+    if(cs.empty() || cs.find('|') != string::npos || existeSesion(cs)){
+        cout << "Codigo invalido o duplicado.\n";
+        return;
+    }
+    cout << "Codigo de estudiante: ";
+    cin >> ce;
+    if(!existeEstudiante(ce)){
+        cout << "Estudiante no encontrado.\n";
+        return;
+    }
+    cout << "Codigo de tutor: ";
+    cin >> ct;
+    if(!existeTutor(ct)){
+        cout << "Tutor no encontrado.\n";
+        return;
+    }
+    if(!pedirHorario(f, h)) return;
+    sesiones.push_back(SesionTutoria(cs, ce, ct, f, h));
+    confirmar(sesiones);
+}
+
+void SesionTutoria::listarSesiones(){
+    vector<SesionTutoria> sesiones;
+    if(!cargar(sesiones)) return;
+    if(sesiones.empty()) cout << "No hay sesiones registradas.\n";
+    for(SesionTutoria &s : sesiones){
+        cout << "------------------------\n";
+        s.mostrarInformacion();
+    }
+}
+
+void SesionTutoria::buscarSesion(){
+    vector<SesionTutoria> sesiones;
+    int i = seleccionar(sesiones);
+    if(i != -1) sesiones[i].mostrarInformacion();
+}
+
+void SesionTutoria::modificarSesion(){
+    vector<SesionTutoria> sesiones;
+    int i = seleccionar(sesiones);
+    if(i == -1) return;
+    if(sesiones[i].getEstado() != "Programada"){
+        cout << "Solo se modifican sesiones programadas.\n";
+        return;
+    }
+    string f, h;
+    if(!pedirHorario(f, h)) return;
+    sesiones[i].modificarDatos(f, h);
+    confirmar(sesiones);
+}
+
+void SesionTutoria::cancelarSesion(){
+    vector<SesionTutoria> sesiones;
+    int i = seleccionar(sesiones);
+    if(i == -1) return;
+    if(sesiones[i].getEstado() != "Programada"){
+        cout << "Solo se cancelan sesiones programadas.\n";
+        return;
+    }
+    sesiones[i].cancelar();
+    confirmar(sesiones);
+}
+
 void SesionTutoria::registrarSeguimientoSesion(){
-    ifstream archivo("data/sesiones.txt");
-    ofstream temporal("data/temporal.txt");
-
-    string linea, buscar;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-    bool registrado = false;
-
-    cout << "\n===== REGISTRAR SEGUIMIENTO =====" << endl;
-
-    if(!archivo.is_open() || !temporal.is_open()){
-        cout << "Error al abrir los archivos." << endl;
+    vector<SesionTutoria> sesiones;
+    int i = seleccionar(sesiones);
+    if(i == -1) return;
+    if(sesiones[i].getEstado() == "Cancelada"){
+        cout << "Sesion cancelada.\n";
         return;
     }
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> buscar;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        if(codSes == buscar){
-            encontrado = true;
-
-            if(est == "Cancelada"){
-                cout << "La sesion esta cancelada." << endl;
-                temporal << linea << endl;
-            }else{
-                if(est == "Realizada"){
-                    cout << "Tema actual: " << tema << endl;
-                    cout << "Observaciones actuales: " << obs << endl;
-                }
-
-                cout << "Ingrese tema tratado: ";
-                getline(cin >> ws, tema);
-
-                cout << "Ingrese observaciones: ";
-                getline(cin, obs);
-
-                if(tema.empty() || obs.empty() ||
-                   tema.find('|') != string::npos ||
-                   obs.find('|') != string::npos){
-
-                    cout << "Datos invalidos." << endl;
-                    archivo.close();
-                    temporal.close();
-                    remove("data/temporal.txt");
-                    return;
-                }
-
-                SesionTutoria sesion(codSes, codEst, codTut, f, h);
-                sesion.registrarSeguimiento(tema, obs);
-
-                Seguimiento seg = sesion.getSeguimiento();
-
-                temporal << codSes << "|" << codEst << "|"
-                         << codTut << "|" << f << "|"
-                         << h << "|" << sesion.getEstado() << "|"
-                         << seg.getTemaTratado() << "|"
-                         << seg.getObservaciones() << endl;
-
-                registrado = true;
-            }
-        }else{
-            temporal << linea << endl;
-        }
-    }
-
-    bool errorLectura = archivo.bad();
-
-    archivo.close();
-    temporal.close();
-
-    if(errorLectura || !temporal){
-        cout << "Error al procesar los archivos." << endl;
-        remove("data/temporal.txt");
+    if(sesiones[i].getEstado() == "Realizada") sesiones[i].consultarSeguimiento();
+    string tema, obs;
+    cin.ignore(10000, '\n');
+    cout << "Tema tratado: ";
+    getline(cin, tema);
+    cout << "Observaciones: ";
+    getline(cin, obs);
+    if(tema.empty() || obs.empty() || tema.find('|') != string::npos ||
+       obs.find('|') != string::npos){
+        cout << "Seguimiento invalido.\n";
         return;
     }
-
-    if(!encontrado){
-        cout << "Sesion no encontrada." << endl;
-    }
-
-    if(registrado){
-        if(reemplazarArchivo()){
-            cout << "Seguimiento registrado correctamente." << endl;
-        }
-    }else{
-        remove("data/temporal.txt");
-    }
+    sesiones[i].registrarSeguimiento(tema, obs);
+    confirmar(sesiones);
 }
 
 void SesionTutoria::consultarSeguimientoSesion(){
-    ifstream archivo("data/sesiones.txt");
-
-    string linea, buscar;
-    string codSes, codEst, codTut, f, h, est, tema, obs;
-    bool encontrado = false;
-
-    cout << "\n===== CONSULTAR SEGUIMIENTO =====" << endl;
-
-    if(!archivo.is_open()){
-        cout << "No se pudo abrir el archivo." << endl;
-        return;
-    }
-
-    cout << "Ingrese codigo de sesion: ";
-    cin >> buscar;
-
-    while(getline(archivo, linea)){
-        stringstream ss(linea);
-
-        getline(ss, codSes, '|');
-        getline(ss, codEst, '|');
-        getline(ss, codTut, '|');
-        getline(ss, f, '|');
-        getline(ss, h, '|');
-        getline(ss, est, '|');
-        getline(ss, tema, '|');
-        getline(ss, obs);
-
-        if(codSes == buscar){
-            encontrado = true;
-
-            cout << "Codigo de sesion: " << codSes << endl;
-            cout << "Codigo de estudiante: " << codEst << endl;
-            cout << "Codigo de tutor: " << codTut << endl;
-            cout << "Fecha: " << f << endl;
-            cout << "Hora: " << h << endl;
-            cout << "Estado: " << est << endl;
-
-            if(est == "Realizada"){
-                Seguimiento seg(tema, obs);
-                seg.mostrar();
-            }else{
-                cout << "No hay seguimiento registrado." << endl;
-            }
-
-            break;
-        }
-    }
-
-    if(!encontrado){
-        cout << "Sesion no encontrada." << endl;
-    }
-
-    archivo.close();
+    vector<SesionTutoria> sesiones;
+    int i = seleccionar(sesiones);
+    if(i == -1) return;
+    sesiones[i].mostrarInformacion();
+    sesiones[i].consultarSeguimiento();
 }
 
 void SesionTutoria::menuTutorias(){
-    int opcion;
-
+    string opcion;
     do{
-        cout << "\n==================================" << endl;
-        cout << "       GESTION DE TUTORIAS" << endl;
-        cout << "==================================" << endl;
-        cout << "1. Programar sesion" << endl;
-        cout << "2. Listar sesiones" << endl;
-        cout << "3. Buscar sesion" << endl;
-        cout << "4. Modificar sesion" << endl;
-        cout << "5. Cancelar sesion" << endl;
-        cout << "6. Registrar seguimiento" << endl;
-        cout << "7. Consultar seguimiento" << endl;
-        cout << "8. Volver al menu principal" << endl;
-        cout << "Seleccione una opcion: ";
-
-        if(!(cin >> opcion)){
-            if(cin.eof()){
-                return;
-            }
-
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cout << "Ingrese un numero valido." << endl;
-            opcion = 0;
-            continue;
-        }
-
-        switch(opcion){
-            case 1:
-                programarSesion();
-                break;
-
-            case 2:
-                listarSesiones();
-                break;
-
-            case 3:
-                buscarSesion();
-                break;
-
-            case 4:
-                modificarSesion();
-                break;
-
-            case 5:
-                cancelarSesion();
-                break;
-
-            case 6:
-                registrarSeguimientoSesion();
-                break;
-
-            case 7:
-                consultarSeguimientoSesion();
-                break;
-
-            case 8:
-                cout << "Volviendo al menu principal..." << endl;
-                break;
-
-            default:
-                cout << "Opcion invalida." << endl;
-        }
-
-    }while(opcion != 8);
+        cout << "\n===== GESTION DE TUTORIAS =====\n"
+             << "1. Programar sesion\n2. Listar sesiones\n3. Buscar sesion\n"
+             << "4. Modificar sesion\n5. Cancelar sesion\n"
+             << "6. Registrar seguimiento\n7. Consultar seguimiento\n"
+             << "8. Volver al menu principal\nOpcion: ";
+        if(!(cin >> opcion)) return;
+        if(opcion == "1") programarSesion();
+        else if(opcion == "2") listarSesiones();
+        else if(opcion == "3") buscarSesion();
+        else if(opcion == "4") modificarSesion();
+        else if(opcion == "5") cancelarSesion();
+        else if(opcion == "6") registrarSeguimientoSesion();
+        else if(opcion == "7") consultarSeguimientoSesion();
+        else if(opcion != "8") cout << "Opcion invalida.\n";
+    }while(opcion != "8");
 }
