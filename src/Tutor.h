@@ -16,6 +16,7 @@ private:
 
 public:
     Tutor();
+
     Tutor(string co, string no, string ap, string cor,
           string tel, string esp, int horas, bool act);
 
@@ -33,12 +34,12 @@ public:
 
     void mostrarDatos() override;
 
-    static void agregarTutor();
-    static void listarTutores();
-    static void buscarTutor();
-    static void modificarTutor();
-    static void eliminarTutor();
-    static void menuTutores();
+    void agregarTutor();
+    void listarTutores();
+    void buscarTutor();
+    void modificarTutor();
+    void eliminarTutor();
+    void menuTutores();
 };
 
 #endif
