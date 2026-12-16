@@ -38,6 +38,21 @@ class SesionTutoria{
 
         void setFecha(string nuevaFecha);
         void setHora(string nuevaHora);
+        
+		void programarSesion();
+		void listarSesiones();
+		void buscarSesion();
+		void modificarSesion();
+		void cancelarSesion();
+
+		void registrarSeguimientoSesion();
+		void consultarSeguimientoSesion();
+
+		bool existeEstudiante(string codEst);
+		bool existeTutor(string codTut);
+		bool existeSesion(string codSes);
+
+		void menuTutorias();
 };
 
 #endif
