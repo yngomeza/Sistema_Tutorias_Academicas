@@ -1,0 +1,4 @@
+S001|E001|T001|20/12/2026|10:00|Programada|Matematica basica|Repaso de ecuaciones
+S002|E002|T002|20/12/2026|11:00|Programada|Programacion C++|Practica de funciones
+S003|E003|T003|21/12/2026|09:00|Programada|Base de Datos|Introduccion a SQL
+S004|E004|T001|21/12/2026|14:00|Programada|Matematica|Resolucion de ejercicios
