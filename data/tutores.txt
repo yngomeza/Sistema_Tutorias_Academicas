@@ -1,0 +1,3 @@
+T001;Carlos;Perez;cperez@gmail.com;987654321;Matematica;20;1
+T002;Maria;Lopez;mlopez@gmail.com;956123456;Programacion;15;1
+T003;Jose;Torres;jtorres@gmail.com;945678123;Base de Datos;18;1
