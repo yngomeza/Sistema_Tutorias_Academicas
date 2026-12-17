@@ -1,0 +1,16 @@
+=========================================================
+               REPORTE GENERAL DE TUTORIAS               
+=========================================================
+
+Sesion    Estudiante  Tutor     Fecha       Hora    Estado      Tema tratado          
+--------------------------------------------------------------------------------------
+S001      E001        T001      20/12/2026  10:00   Realizada   Matematica basica     
+S002      E002        T002      20/12/2026  11:00   Realizada   Programacion C++      
+S003      E003        T003      21/12/2026  09:00   Realizada   Base de Datos         
+S004      E004        T001      21/12/2026  14:00   Realizada   Matematica            
+
+--------------------------------------------------------------------------------------
+Total de sesiones: 4
+Programadas:       0
+Realizadas:        4
+Canceladas:        0
